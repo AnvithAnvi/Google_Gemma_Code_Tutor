@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemma Code Tutor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #7c3aed 50%, #ec4899 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 75, 145, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(99, 102, 241, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            position: relative;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo-container {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .logo-container i {
+            font-size: 3.5em;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            font-weight: 700;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, #fff, #e0e7ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.9em;
+            margin-top: 15px;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .status-badge:hover {
+            transform: scale(1.05);
+        }
+
+        .status-ready {
+            background: rgba(34, 197, 94, 0.2);
+            color: #86efac;
+            box-shadow: 0 4px 20px rgba(34, 197, 94, 0.3);
+        }
+
+        .status-loading {
+            background: rgba(251, 146, 60, 0.2);
+            color: #fdba74;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            box-shadow: 0 4px 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.1);
+            margin-bottom: 25px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: fadeInUp 0.8s ease-out;
+            animation-fill-mode: both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:hover {
+            box-shadow: 
+                0 25px 70px rgba(0, 0, 0, 0.4),
+                0 0 0 1px rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 0.95em;
+        }
+
+        label i {
+            color: #6366f1;
+        }
+
+        input[type="text"],
+        textarea,
+        input[type="number"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: #f9fafb;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            transform: translateY(-1px);
+        }
+
+        textarea {
+            resize: vertical;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            min-height: 120px;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .option-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .option-group label {
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .option-group input {
+            padding: 8px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+            background-size: 200% 100%;
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.5);
+            background-position: 100% 0;
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .response-section {
+            display: none;
+        }
+
+        .response-section.show {
+            display: block;
+        }
+
+        .chat-history {
+            margin-bottom: 20px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .chat-message {
+            margin-bottom: 20px;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .message-label {
+            font-weight: 600;
+            color: #6366f1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .copy-btn {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s;
+            width: auto;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+        }
+
+        .copy-btn:hover {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        .message-content {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 20px;
+            border-radius: 16px;
+            border-left: 5px solid #6366f1;
+            line-height: 1.8;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .message-content pre {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+            margin: 15px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border: 1px solid #334155;
+        }
+
+        .message-content code {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-family: 'Fira Code', 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+            border: 1px solid #334155;
+        }
+
+        .message-content pre code {
+            background: transparent;
+            padding: 0;
+            border: none;
+        }
+
+        .question-content {
+            background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+            border-left-color: #a855f7;
+        }
+
+        .response-content {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border-left-color: #3b82f6;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .controls button {
+            flex: 1;
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .clear-btn:hover {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.5);
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            gap: 10px;
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid #6366f1;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fee;
+            border-left-color: #f44336;
+            color: #c33;
+        }
+
+        .examples {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .examples span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            padding: 8px 14px;
+            border-radius: 20px;
+            margin: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+            border: 1px solid #bae6fd;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .examples span:hover {
+            background: linear-gradient(135deg, #7dd3fc, #38bdf8);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.4);
+            border-color: #38bdf8;
+        }
+
+        details summary {
+            cursor: pointer;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #4b5563;
+            padding: 12px;
+            background: linear-gradient(135deg, #f9fafb, #f3f4f6);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        details summary:hover {
+            background: linear-gradient(135deg, #e5e7eb, #d1d5db);
+            color: #1f2937;
+        }
+
+        details[open] summary {
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+            color: #1e40af;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo-container">
+                <i class="fas fa-brain"></i>
+            </div>
+            <h1>Gemma Code Tutor</h1>
+            <p>Your AI-powered coding assistant with fine-tuned intelligence</p>
+            <div id="statusBadge" class="status-badge status-loading">
+                <i class="fas fa-circle-notch fa-spin"></i>
+                <span>Checking status...</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <form id="askForm">
+                <div class="form-group">
+                    <label for="question">
+                        <i class="fas fa-question-circle"></i>
+                        Ask your coding question:
+                    </label>
+                    <input type="text" id="question" name="question" 
+                           placeholder="e.g., How do I reverse a string in Python?" 
+                           required>
+                    <div class="examples">
+                        <i class="fas fa-lightbulb" style="color: #fbbf24;"></i> Quick examples:
+                        <span onclick="setExample('How do I read a file in Python?')">
+                            <i class="fas fa-file-alt"></i> Read file
+                        </span>
+                        <span onclick="setExample('What is a decorator?')">
+                            <i class="fas fa-magic"></i> Decorators
+                        </span>
+                        <span onclick="setExample('Explain this code')">
+                            <i class="fas fa-code"></i> Explain code
+                        </span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="code">
+                        <i class="fas fa-code"></i>
+                        Code (optional):
+                    </label>
+                    <textarea id="code" name="code" 
+                              placeholder="Paste your code here if you want help with specific code..."></textarea>
+                </div>
+
+                <details>
+                    <summary>
+                        <i class="fas fa-sliders-h"></i> Advanced Options
+                    </summary>
+                    <div class="options">
+                        <div class="option-group">
+                            <label for="maxTokens">Max Tokens:</label>
+                            <input type="number" id="maxTokens" value="256" min="50" max="1000">
+                        </div>
+                        <div class="option-group">
+                            <label for="temperature">Temperature:</label>
+                            <input type="number" id="temperature" value="0.2" min="0" max="2" step="0.1">
+                        </div>
+                        <div class="option-group">
+                            <label for="topP">Top P:</label>
+                            <input type="number" id="topP" value="0.9" min="0" max="1" step="0.1">
+                        </div>
+                    </div>
+                </details>
+
+                <button type="submit" id="submitBtn">
+                    <i class="fas fa-paper-plane"></i> Ask Question
+                </button>
+            </form>
+        </div>
+
+        <div class="card response-section" id="responseSection">
+            <div class="controls">
+                <button type="button" class="clear-btn" onclick="clearHistory()">
+                    <i class="fas fa-trash-alt"></i> Clear History
+                </button>
+            </div>
+            <div id="chatHistory" class="chat-history"></div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('askForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const responseSection = document.getElementById('responseSection');
+        const chatHistory = document.getElementById('chatHistory');
+        const statusBadge = document.getElementById('statusBadge');
+
+        let conversationHistory = [];
+
+        async function checkStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                if (data.status === 'ready') {
+                    statusBadge.innerHTML = '<i class="fas fa-check-circle"></i><span>Model Ready</span>';
+                    statusBadge.className = 'status-badge status-ready';
+                } else {
+                    statusBadge.innerHTML = '<i class="fas fa-exclamation-triangle"></i><span>Model Not Trained</span>';
+                    statusBadge.className = 'status-badge status-error';
+                }
+            } catch (error) {
+                statusBadge.innerHTML = '<i class="fas fa-times-circle"></i><span>Error</span>';
+                statusBadge.className = 'status-badge status-error';
+            }
+        }
+
+        checkStatus();
+
+        function setExample(text) {
+            document.getElementById('question').value = text;
+        }
+
+        function copyToClipboard(text, btn) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                }, 2000);
+            });
+        }
+
+        function addMessage(question, code, answer, isError = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message';
+            
+            let questionText = question;
+            if (code && code.trim()) {
+                questionText += '\n\nCode:\n```\n' + code + '\n```';
+            }
+
+            const answerId = 'answer-' + Date.now();
+            const escapedAnswer = answer.replace(/`/g, '\\`').replace(/\$/g, '\\$');
+
+            messageDiv.innerHTML = `
+                <div>
+                    <div class="message-header">
+                        <span class="message-label"><i class="fas fa-user"></i> Question:</span>
+                    </div>
+                    <div class="message-content question-content">${escapeHtml(questionText)}</div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <div class="message-header">
+                        <span class="message-label"><i class="fas fa-robot"></i> Answer:</span>
+                        <button class="copy-btn" onclick="copyToClipboard(\`${escapedAnswer}\`, this)">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                    <div class="message-content response-content ${isError ? 'error' : ''}" id="${answerId}"></div>
+                </div>
+            `;
+
+            chatHistory.insertBefore(messageDiv, chatHistory.firstChild);
+            
+            const answerDiv = document.getElementById(answerId);
+            if (isError) {
+                answerDiv.textContent = answer;
+            } else {
+                answerDiv.innerHTML = marked.parse(answer);
+                answerDiv.querySelectorAll('pre code').forEach((block) => {
+                    hljs.highlightElement(block);
+                });
+            }
+
+            conversationHistory.push({ question, code, answer });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function clearHistory() {
+            if (confirm('Are you sure you want to clear the conversation history?')) {
+                chatHistory.innerHTML = '';
+                conversationHistory = [];
+                responseSection.classList.remove('show');
+            }
+        }
+
+        function showLoading() {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'loading-indicator';
+            loadingDiv.innerHTML = '<div class="loading"><div class="spinner"></div><span><i class="fas fa-brain"></i> Thinking...</span></div>';
+            chatHistory.insertBefore(loadingDiv, chatHistory.firstChild);
+        }
+
+        function removeLoading() {
+            const loading = document.getElementById('loading-indicator');
+            if (loading) loading.remove();
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const question = document.getElementById('question').value;
+            const code = document.getElementById('code').value;
+            const maxTokens = parseInt(document.getElementById('maxTokens').value);
+            const temperature = parseFloat(document.getElementById('temperature').value);
+            const topP = parseFloat(document.getElementById('topP').value);
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Thinking...';
+            responseSection.classList.add('show');
+            showLoading();
+
+            try {
+                const response = await fetch('/ask', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        question: question,
+                        code: code,
+                        max_new_tokens: maxTokens,
+                        temperature: temperature,
+                        top_p: topP
+                    })
+                });
+
+                const data = await response.json();
+                removeLoading();
+
+                if (response.ok) {
+                    addMessage(question, code, data.answer, false);
+                    document.getElementById('question').value = '';
+                    document.getElementById('code').value = '';
+                } else {
+                    addMessage(question, code, `Error: ${data.detail || 'Failed to get response'}`, true);
+                }
+            } catch (error) {
+                removeLoading();
+                addMessage(question, code, `Error: ${error.message}`, true);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Ask Question';
+            }
+        });
+    </script>
+</body>
+</html>

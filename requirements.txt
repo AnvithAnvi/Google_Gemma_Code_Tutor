@@ -1,0 +1,9 @@
+transformers>=4.40.0
+accelerate
+datasets
+peft
+trl
+fastapi
+uvicorn
+torch
+# bitsandbytes  # only needed on Linux+CUDA (e.g., Colab)
