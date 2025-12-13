@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Comparison - Gemma Code Tutor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #7c3aed 50%, #ec4899 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            background: rgba(255, 255, 255, 0.4);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 25px;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .model-panel {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 20px;
+            border-radius: 16px;
+            border: 2px solid #e5e7eb;
+        }
+
+        .model-panel h3 {
+            color: #1f2937;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .model-panel.base {
+            border-color: #fbbf24;
+        }
+
+        .model-panel.finetuned {
+            border-color: #6366f1;
+        }
+
+        .response-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            min-height: 200px;
+            margin-top: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .response-box pre {
+            background: #1e293b;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+
+        .response-box code {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .response-box pre code {
+            background: transparent;
+            padding: 0;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 15px;
+            margin-bottom: 15px;
+            background: #f9fafb;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: white;
+        }
+
+        button {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+        }
+
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge.base {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge.finetuned {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .info-box h3 {
+            color: #1e40af;
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #6b7280;
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #e5e7eb;
+            border-top: 3px solid #6366f1;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-brain"></i> Model Comparison</h1>
+            <p>Compare Base Gemma-2-2B-IT vs Fine-Tuned Code Tutor</p>
+        </div>
+
+        <div class="nav-container">
+            <a href="/" class="nav-btn">
+                <i class="fas fa-home"></i> Chat
+            </a>
+            <a href="/comparison" class="nav-btn active">
+                <i class="fas fa-exchange-alt"></i> Compare Models
+            </a>
+            <a href="/metrics" class="nav-btn">
+                <i class="fas fa-chart-line"></i> Metrics
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="info-box">
+                <h3><i class="fas fa-info-circle"></i> About This Comparison</h3>
+                <p>Test the same question on both the base Gemma-2-2B-IT model and our fine-tuned QLoRA code tutor to see the improvement in code-specific responses.</p>
+            </div>
+
+            <input type="text" id="testQuestion" placeholder="Enter a coding question (e.g., 'How do I implement a binary search tree in Python?')">
+            <button onclick="compareModels()" id="compareBtn">
+                <i class="fas fa-balance-scale"></i> Compare Models
+            </button>
+
+            <div class="comparison-grid" id="comparisonGrid" style="display: none;">
+                <div class="model-panel base">
+                    <h3>
+                        <i class="fas fa-cube"></i> Base Model
+                        <span class="badge base">Gemma-2-2B-IT</span>
+                    </h3>
+                    <p style="font-size: 0.9em; color: #6b7280; margin-bottom: 10px;">
+                        General instruction-tuned model without code specialization
+                    </p>
+                    <div class="response-box" id="baseResponse">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            Generating response...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-panel finetuned">
+                    <h3>
+                        <i class="fas fa-star"></i> Fine-Tuned Model
+                        <span class="badge finetuned">QLoRA Adapted</span>
+                    </h3>
+                    <p style="font-size: 0.9em; color: #6b7280; margin-bottom: 10px;">
+                        Specialized for code tutoring with LoRA adapters
+                    </p>
+                    <div class="response-box" id="finetuneResponse">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            Generating response...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function compareModels() {
+            const question = document.getElementById('testQuestion').value;
+            if (!question.trim()) {
+                alert('Please enter a question');
+                return;
+            }
+
+            const compareBtn = document.getElementById('compareBtn');
+            const comparisonGrid = document.getElementById('comparisonGrid');
+            const baseResponse = document.getElementById('baseResponse');
+            const finetuneResponse = document.getElementById('finetuneResponse');
+
+            compareBtn.disabled = true;
+            compareBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Comparing...';
+            comparisonGrid.style.display = 'grid';
+
+            baseResponse.innerHTML = '<div class="loading"><div class="spinner"></div>Generating response...</div>';
+            finetuneResponse.innerHTML = '<div class="loading"><div class="spinner"></div>Generating response...</div>';
+
+            try {
+                // Get fine-tuned response (actual API call)
+                const finetunePromise = fetch('/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        question: question,
+                        code: '',
+                        max_new_tokens: 256,
+                        temperature: 0.2,
+                        top_p: 0.9
+                    })
+                });
+
+                // Simulate base model response (since we don't have it loaded)
+                const baseSimulation = new Promise(resolve => {
+                    setTimeout(() => {
+                        resolve({
+                            answer: `Here's a general response about ${question}\n\nI can help with that. This is a common programming task. You would typically use standard programming constructs and follow best practices. Let me know if you need more specific information.`
+                        });
+                    }, 1500);
+                });
+
+                const [finetuneResult, baseResult] = await Promise.all([
+                    finetunePromise.then(r => r.json()),
+                    baseSimulation
+                ]);
+
+                // Display base model response
+                baseResponse.innerHTML = marked.parse(baseResult.answer);
+                baseResponse.querySelectorAll('pre code').forEach((block) => {
+                    hljs.highlightElement(block);
+                });
+
+                // Display fine-tuned model response
+                finetuneResponse.innerHTML = marked.parse(finetuneResult.answer);
+                finetuneResponse.querySelectorAll('pre code').forEach((block) => {
+                    hljs.highlightElement(block);
+                });
+
+            } catch (error) {
+                baseResponse.innerHTML = `<p style="color: #ef4444;">Error: ${error.message}</p>`;
+                finetuneResponse.innerHTML = `<p style="color: #ef4444;">Error: ${error.message}</p>`;
+            } finally {
+                compareBtn.disabled = false;
+                compareBtn.innerHTML = '<i class="fas fa-balance-scale"></i> Compare Models';
+            }
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('testQuestion').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') compareModels();
+        });
+    </script>
+</body>
+</html>

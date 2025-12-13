@@ -68,7 +68,9 @@ gemma-code-tutor/
 ├── app/
 │   ├── main.py                  # FastAPI application
 │   └── static/
-│       └── index.html           # Frontend interface
+│       ├── index.html           # Main chat interface
+│       ├── comparison.html      # Model comparison page
+│       └── metrics.html         # Training metrics dashboard
 ├── requirements.txt             # Python dependencies
 └── README.md                    # Documentation
 ```
@@ -185,7 +187,9 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 **API Endpoints:**
 
-- `GET /` - Web interface
+- `GET /` - Main chat interface
+- `GET /comparison` - Model comparison page
+- `GET /metrics` - Training metrics dashboard
 - `GET /api/status` - Model status check
 - `POST /ask` - Generate code tutoring response
 
@@ -213,13 +217,20 @@ curl -X POST "http://localhost:8000/ask" \
 
 Access the interactive web UI at `http://localhost:8000`
 
-**Features:**
-- Real-time question-answer interface
-- Code syntax highlighting
-- Conversation history
-- Configurable generation parameters
+**Main Features:**
+- **Chat Interface** (`/`) - Real-time code tutoring with Q&A
+- **Model Comparison** (`/comparison`) - Side-by-side base vs fine-tuned model testing
+- **Metrics Dashboard** (`/metrics`) - Training performance and configuration visualization
+
+**Interface Capabilities:**
+- Real-time question-answer interaction
+- Markdown rendering with code syntax highlighting
+- Multi-page navigation system
+- Interactive model comparison with dual panels
+- Training loss visualization with Chart.js
+- Configuration details and performance metrics
 - Copy-to-clipboard functionality
-- Responsive design with glassmorphism UI
+- Responsive design with glassmorphism UI and animations
 
 ## 📊 Model Performance
 

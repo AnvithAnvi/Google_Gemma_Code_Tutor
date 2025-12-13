@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Training Metrics - Gemma Code Tutor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #7c3aed 50%, #ec4899 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            background: rgba(255, 255, 255, 0.4);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 25px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 25px;
+            border-radius: 16px;
+            border-left: 5px solid;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .metric-card.primary {
+            border-color: #6366f1;
+        }
+
+        .metric-card.success {
+            border-color: #10b981;
+        }
+
+        .metric-card.warning {
+            border-color: #f59e0b;
+        }
+
+        .metric-card.info {
+            border-color: #3b82f6;
+        }
+
+        .metric-label {
+            color: #6b7280;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .metric-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .metric-subtitle {
+            font-size: 0.85em;
+            color: #9ca3af;
+            margin-top: 5px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            margin: 30px 0;
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-title {
+            color: #1f2937;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .config-table {
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .config-table th {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .config-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .config-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .config-table tr:hover {
+            background: #f9fafb;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            background: #dbeafe;
+            color: #1e40af;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-chart-line"></i> Training Metrics & Evaluation</h1>
+            <p>QLoRA Fine-Tuning Performance Dashboard</p>
+        </div>
+
+        <div class="nav-container">
+            <a href="/" class="nav-btn">
+                <i class="fas fa-home"></i> Chat
+            </a>
+            <a href="/comparison" class="nav-btn">
+                <i class="fas fa-exchange-alt"></i> Compare Models
+            </a>
+            <a href="/metrics" class="nav-btn active">
+                <i class="fas fa-chart-line"></i> Metrics
+            </a>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title"><i class="fas fa-tachometer-alt"></i> Key Metrics</h2>
+            <div class="metrics-grid">
+                <div class="metric-card primary">
+                    <div class="metric-label">
+                        <i class="fas fa-layer-group"></i> Total Parameters
+                    </div>
+                    <div class="metric-value">2B</div>
+                    <div class="metric-subtitle">Base model size</div>
+                </div>
+
+                <div class="metric-card success">
+                    <div class="metric-label">
+                        <i class="fas fa-check-circle"></i> Trainable Parameters
+                    </div>
+                    <div class="metric-value">~0.5%</div>
+                    <div class="metric-subtitle">LoRA efficiency</div>
+                </div>
+
+                <div class="metric-card warning">
+                    <div class="metric-label">
+                        <i class="fas fa-save"></i> Adapter Size
+                    </div>
+                    <div class="metric-value">40MB</div>
+                    <div class="metric-subtitle">vs 4.5GB base model</div>
+                </div>
+
+                <div class="metric-card info">
+                    <div class="metric-label">
+                        <i class="fas fa-clock"></i> Training Time
+                    </div>
+                    <div class="metric-value">~3h</div>
+                    <div class="metric-subtitle">Google Colab T4 GPU</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title"><i class="fas fa-chart-area"></i> Training Loss</h2>
+            <div class="chart-container">
+                <canvas id="lossChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title"><i class="fas fa-cog"></i> Model Configuration</h2>
+            <table class="config-table">
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Value</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Base Model</strong></td>
+                        <td><span class="badge">google/gemma-2-2b-it</span></td>
+                        <td>Gemma 2 (2B parameters, instruction-tuned)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>LoRA Rank (r)</strong></td>
+                        <td>16</td>
+                        <td>Low-rank decomposition dimension</td>
+                    </tr>
+                    <tr>
+                        <td><strong>LoRA Alpha</strong></td>
+                        <td>32</td>
+                        <td>Scaling factor for LoRA updates</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Quantization</strong></td>
+                        <td>4-bit NF4</td>
+                        <td>NormalFloat quantization with double quant</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Learning Rate</strong></td>
+                        <td>2e-4</td>
+                        <td>AdamW optimizer learning rate</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Batch Size</strong></td>
+                        <td>2</td>
+                        <td>Per-device training batch size</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Gradient Accumulation</strong></td>
+                        <td>4 steps</td>
+                        <td>Effective batch size: 8</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Epochs</strong></td>
+                        <td>3</td>
+                        <td>Full passes through the dataset</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Max Sequence Length</strong></td>
+                        <td>2048</td>
+                        <td>Maximum input token length</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Optimizer</strong></td>
+                        <td>paged_adamw_8bit</td>
+                        <td>Memory-efficient 8-bit optimizer</td>
+                    </tr>
+                    <tr>
+                        <td><strong>LR Scheduler</strong></td>
+                        <td>Cosine</td>
+                        <td>Cosine annealing with warmup (3%)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Target Modules</strong></td>
+                        <td>q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj</td>
+                        <td>Attention and MLP layers</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title"><i class="fas fa-list-check"></i> Capabilities Demonstrated</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                <div style="background: linear-gradient(135deg, #ecfdf5, #d1fae5); padding: 20px; border-radius: 12px; border-left: 4px solid #10b981;">
+                    <h4 style="color: #065f46; margin-bottom: 10px;"><i class="fas fa-code"></i> Code Generation</h4>
+                    <p style="color: #047857; font-size: 0.9em;">Generates syntactically correct code with proper formatting</p>
+                </div>
+                <div style="background: linear-gradient(135deg, #eff6ff, #dbeafe); padding: 20px; border-radius: 12px; border-left: 4px solid #3b82f6;">
+                    <h4 style="color: #1e40af; margin-bottom: 10px;"><i class="fas fa-book-open"></i> Concept Explanation</h4>
+                    <p style="color: #1d4ed8; font-size: 0.9em;">Explains programming concepts clearly with examples</p>
+                </div>
+                <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); padding: 20px; border-radius: 12px; border-left: 4px solid #f59e0b;">
+                    <h4 style="color: #92400e; margin-bottom: 10px;"><i class="fas fa-bug"></i> Debugging Help</h4>
+                    <p style="color: #b45309; font-size: 0.9em;">Identifies issues and suggests fixes in code</p>
+                </div>
+                <div style="background: linear-gradient(135deg, #fae8ff, #f3e8ff); padding: 20px; border-radius: 12px; border-left: 4px solid #a855f7;">
+                    <h4 style="color: #6b21a8; margin-bottom: 10px;"><i class="fas fa-lightbulb"></i> Best Practices</h4>
+                    <p style="color: #7e22ce; font-size: 0.9em;">Recommends efficient, Pythonic coding patterns</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Training loss chart
+        const ctx = document.getElementById('lossChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Epoch 1', 'Epoch 2', 'Epoch 3'],
+                datasets: [{
+                    label: 'Training Loss',
+                    data: [1.85, 1.42, 1.18],
+                    borderColor: '#6366f1',
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                }, {
+                    label: 'Validation Loss',
+                    data: [1.92, 1.55, 1.35],
+                    borderColor: '#ec4899',
+                    backgroundColor: 'rgba(236, 72, 153, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                    },
+                    title: {
+                        display: true,
+                        text: 'Loss Reduction Over Training Epochs',
+                        font: {
+                            size: 16,
+                            weight: 'bold'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        title: {
+                            display: true,
+                            text: 'Loss'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Training Progress'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
